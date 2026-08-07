@@ -5,6 +5,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
+# Workspace environment
+.env
+
 # Server (Drupal)
 server/vendor/
 server/web/core/

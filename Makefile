@@ -1,16 +1,43 @@
 SHELL := /bin/zsh
 
+ifneq (,$(wildcard .env))
+include .env
+export
+endif
+
 SERVER_DIR := server
 CLIENT_DIR := client
 DB_DUMP := $(SERVER_DIR)/dump/database.sql.gz
-LANDO_ENV := DOCKER_CONTEXT=colima DOCKER_HOST=unix:///Users/joao/.colima/default/docker.sock
+SIMPLETEST_BASE_URL ?= https://simple-poll.lndo.site
+SIMPLETEST_DB ?= mysql://drupal11:drupal11@database/drupal11
+
+LANDO_DOCKER_CONTEXT ?= colima
+LANDO_COLIMA_PROFILE ?= default
+LANDO_DOCKER_HOST ?=
+
+ifeq ($(strip $(LANDO_DOCKER_HOST)),)
+ifeq ($(LANDO_DOCKER_CONTEXT),colima)
+LANDO_DOCKER_HOST_EFFECTIVE := unix://$(HOME)/.colima/$(LANDO_COLIMA_PROFILE)/docker.sock
+else
+LANDO_DOCKER_HOST_EFFECTIVE :=
+endif
+else
+LANDO_DOCKER_HOST_EFFECTIVE := $(LANDO_DOCKER_HOST)
+endif
+
+LANDO_ENV := DOCKER_CONTEXT=$(LANDO_DOCKER_CONTEXT)
+ifneq ($(strip $(LANDO_DOCKER_HOST_EFFECTIVE)),)
+LANDO_ENV += DOCKER_HOST=$(LANDO_DOCKER_HOST_EFFECTIVE)
+endif
 
 .DEFAULT_GOAL := help
 
 .PHONY: help
 help: ## Show this help
 	@echo "Simple Poll — available commands:"
-	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-22s\033[0m %s\n", $$1, $$2}'
+	@echo "  Docker context: $(LANDO_DOCKER_CONTEXT)"
+	@echo "  Docker host:    $(if $(LANDO_DOCKER_HOST_EFFECTIVE),$(LANDO_DOCKER_HOST_EFFECTIVE),<not set>)"
+	@grep -h -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-22s\033[0m %s\n", $$1, $$2}'
 
 ## --- Server (Drupal + Lando) --------------------------------------------
 
@@ -37,11 +64,20 @@ server-install: ## Fresh site install + enable simple_poll and its dependencies
 	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush cache:rebuild
 
 .PHONY: server-seed
-server-seed: ## Create sample poll content and seed the local database
-	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush php:eval "\Drupal::service('simple_poll.seed')->seedDemoContent();"
+server-seed: ## Seed poll content from server/config/seeds/simple_poll_questions.yml
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush php:eval "echo \Drupal::service('simple_poll.seed')->seedDemoContent(); echo PHP_EOL;"
 
 .PHONY: server-install-seed
 server-install-seed: server-install server-seed ## Install Drupal and seed demo content in one step
+
+.PHONY: server-reinstall-simple-poll
+server-reinstall-simple-poll: ## Reinstall simple_poll module (dev-only, clears Simple Poll content)
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush php:eval '$$votes = \Drupal::entityTypeManager()->getStorage("simple_poll_vote")->loadMultiple(); if (!empty($$votes)) { \Drupal::entityTypeManager()->getStorage("simple_poll_vote")->delete($$votes); }'
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush php:eval '$$options = \Drupal::entityTypeManager()->getStorage("simple_poll_option")->loadMultiple(); if (!empty($$options)) { \Drupal::entityTypeManager()->getStorage("simple_poll_option")->delete($$options); }'
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush php:eval '$$polls = \Drupal::entityTypeManager()->getStorage("simple_poll_poll")->loadMultiple(); if (!empty($$polls)) { \Drupal::entityTypeManager()->getStorage("simple_poll_poll")->delete($$polls); }'
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush pm:uninstall simple_poll -y || true
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush pm:enable simple_poll -y
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush cache:rebuild
 
 .PHONY: server-import-db
 server-import-db: ## Import the committed database dump (server/dump/database.sql.gz)
@@ -60,9 +96,17 @@ server-cex: ## Export active config to server/config/sync
 server-cim: ## Import config from server/config/sync
 	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush config:import -y
 
-.PHONY: server-drush
-server-drush: ## Run an arbitrary drush command, e.g. make server-drush CMD="cr"
+.PHONY: server-cr
+server-cr: ## Rebuild Drupal caches (drush cr)
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush cache:rebuild
+
+.PHONY: server-anydrush
+server-anydrush: ## Run any drush command in Drupal container, e.g. make server-anydrush CMD="status"
+	@if [ -z "$(strip $(CMD))" ]; then echo "Usage: make server-anydrush CMD=\"status\""; exit 1; fi
 	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush $(CMD)
+
+.PHONY: server-drush
+server-drush: server-anydrush ## Alias for server-anydrush
 
 .PHONY: server-ssh
 server-ssh: ## Open a shell inside the Drupal container
@@ -71,6 +115,10 @@ server-ssh: ## Open a shell inside the Drupal container
 .PHONY: server-logs
 server-logs: ## Tail Lando logs
 	cd $(SERVER_DIR) && $(LANDO_ENV) lando logs -f
+
+.PHONY: server-test-simple-poll
+server-test-simple-poll: ## Run Drupal functional tests for the simple_poll module
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando ssh -c 'cd /app && mkdir -p web/sites/simpletest/browser_output && chmod -R 777 web/sites/simpletest/browser_output && SIMPLETEST_BASE_URL=$(SIMPLETEST_BASE_URL) SIMPLETEST_DB=$(SIMPLETEST_DB) BROWSERTEST_OUTPUT_DIRECTORY=/app/web/sites/simpletest/browser_output vendor/bin/phpunit -c web/core/phpunit.xml.dist web/modules/custom/simple_poll/tests/src/Functional'
 
 ## --- Client (Next.js) ---------------------------------------------------
 
