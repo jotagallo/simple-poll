@@ -1,0 +1,197 @@
+{
+  "info": {
+    "_postman_id": "simple-poll-api-collection",
+    "name": "SimplePoll API",
+    "description": "Complete REST API for the SimplePoll Drupal 11 module.\n\n## Overview\n\nBase URL: `{{base_url}}`\n\nAll endpoints return `application/json`. The poll vote endpoint requires the `X-Voter-Token` header to track duplicate votes per session.\n\n## Authentication\nThe read endpoints are public. The vote endpoint is also public but requires `X-Voter-Token` for deduplication.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://simple-poll.lndo.site/api/simple-poll",
+      "type": "string"
+    },
+    {
+      "key": "poll_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "option_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "voter_token",
+      "value": "demo-user-001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Polls",
+      "description": "Endpoints for listing and reading polls.",
+      "item": [
+        {
+          "name": "List all active polls",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/polls",
+              "host": ["{{base_url}}"],
+              "path": ["polls"]
+            },
+            "description": "Returns all published/active polls.\n\n**Response**\n```json\n{\n  \"polls\": [\n    { \"id\": 1, \"question\": \"...\", \"show_results\": true }\n  ]\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK – list",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"polls\": [\n    { \"id\": 1, \"question\": \"What is your favourite programming language?\", \"show_results\": true }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get poll by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/polls/{{poll_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["polls", "{{poll_id}}"]
+            },
+            "description": "Returns the full poll including its voting options.\n\n**Path params**\n- `poll_id` — integer ID of the poll\n\n**Response**\n```json\n{\n  \"id\": 1,\n  \"question\": \"...\",\n  \"show_results\": true,\n  \"options\": [\n    { \"id\": 1, \"title\": \"PHP\", \"description\": null, \"image\": null }\n  ]\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK – full poll",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"question\": \"What is your favourite programming language?\",\n  \"show_results\": true,\n  \"options\": [\n    { \"id\": 1, \"title\": \"PHP\", \"description\": \"The web's workhorse\", \"image\": null },\n    { \"id\": 2, \"title\": \"JavaScript\", \"description\": null, \"image\": null },\n    { \"id\": 3, \"title\": \"TypeScript\", \"description\": null, \"image\": null }\n  ]\n}"
+            },
+            {
+              "name": "404 Not Found",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{ \"message\": \"Not Found\" }"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Voting",
+      "description": "Submit a vote and retrieve results.",
+      "item": [
+        {
+          "name": "Cast a vote",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Voter-Token", "value": "{{voter_token}}", "description": "Unique per-voter identifier for deduplication. Change this value to simulate different voters." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"option_id\": {{option_id}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/polls/{{poll_id}}/vote",
+              "host": ["{{base_url}}"],
+              "path": ["polls", "{{poll_id}}", "vote"]
+            },
+            "description": "Casts a vote for the given option.\n\n**Headers**\n- `X-Voter-Token` *(required)* — opaque string that identifies the voter. The server returns `409` if this token already voted on this poll.\n\n**Body**\n```json\n{ \"option_id\": 1 }\n```\n\n**Responses**\n- `200` – vote recorded\n- `409` – already voted with this token\n- `400` – missing or invalid `option_id`, or option does not belong to the poll\n- `404` – poll not found"
+          },
+          "response": [
+            {
+              "name": "200 OK – vote recorded",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{ \"message\": \"Vote recorded.\" }"
+            },
+            {
+              "name": "409 Conflict – already voted",
+              "status": "Conflict",
+              "code": 409,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{ \"message\": \"You have already voted on this poll.\" }"
+            },
+            {
+              "name": "400 Bad Request – invalid option",
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{ \"message\": \"The requested option does not belong to the poll.\" }"
+            }
+          ]
+        },
+        {
+          "name": "Get poll results",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/polls/{{poll_id}}/results",
+              "host": ["{{base_url}}"],
+              "path": ["polls", "{{poll_id}}", "results"]
+            },
+            "description": "Returns the current vote tally for each option of the poll.\n\n**Response**\n```json\n{\n  \"poll_id\": 1,\n  \"results\": [\n    { \"id\": 1, \"title\": \"PHP\", \"count\": 42, \"percentage\": 55.26 }\n  ]\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK – results",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"poll_id\": 1,\n  \"results\": [\n    { \"id\": 1, \"title\": \"PHP\", \"count\": 42, \"percentage\": 55.26 },\n    { \"id\": 2, \"title\": \"JavaScript\", \"count\": 24, \"percentage\": 31.58 },\n    { \"id\": 3, \"title\": \"TypeScript\", \"count\": 10, \"percentage\": 13.16 }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Languages",
+      "item": [
+        {
+          "name": "List available languages",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/languages",
+              "host": ["{{base_url}}"],
+              "path": ["languages"]
+            },
+            "description": "Returns the list of languages enabled in the Drupal site.\n\n**Response**\n```json\n{\n  \"languages\": [\n    { \"code\": \"en\", \"name\": \"English\" }\n  ]\n}\n```"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"languages\": [\n    { \"code\": \"en\", \"name\": \"English\" }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
