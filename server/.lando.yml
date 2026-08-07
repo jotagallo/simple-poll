@@ -1,0 +1,46 @@
+name: simple-poll
+recipe: drupal11
+
+config:
+  webroot: web
+  php: "8.3"
+  database: mariadb:10.11
+  xdebug: false
+  via: apache
+  config:
+    php: ../infra/php/php.ini
+
+services:
+  appserver:
+    build_as_root:
+      - mkdir -p /etc/lando/service/helpers
+      - ln -sf /helpers/install-composer.sh /etc/lando/service/helpers/install-composer.sh
+      - php -m | grep -q '^gd$' || install-php-extensions gd
+    overrides:
+      environment:
+        DRUPAL_HASH_SALT: "${LANDO_HASH_SALT:-simple-poll-local-only-change-me}"
+  database:
+    overrides:
+      image: bitnami/mariadb:latest
+
+proxy:
+  appserver:
+    - simple-poll.lndo.site
+
+tooling:
+  drush:
+    service: appserver
+  composer:
+    service: appserver
+  db-import:
+    service: database
+  db-export:
+    service: database
+  xdebug-on:
+    service: appserver
+    description: Enable xdebug for PHP.
+    cmd: docker-php-ext-enable xdebug && kill -USR2 $(pgrep -o php-fpm)
+  xdebug-off:
+    service: appserver
+    description: Disable xdebug for PHP.
+    cmd: rm /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini && kill -USR2 $(pgrep -o php-fpm)

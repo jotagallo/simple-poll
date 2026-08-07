@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function simple_poll_help(string $route_name, RouteMatchInterface $route_match): string {
+  switch ($route_name) {
+    case 'help.page.simple_poll':
+      return '<p>' . t('Provides headless poll entities, voting, and REST endpoints for the Next.js client.') . '</p>';
+
+    default:
+      return '';
+  }
+}

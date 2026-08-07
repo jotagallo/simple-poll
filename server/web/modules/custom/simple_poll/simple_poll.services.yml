@@ -1,0 +1,7 @@
+services:
+  simple_poll.voting:
+    class: Drupal\simple_poll\PollVotingService
+    arguments: ['@entity_type.manager', '@request_stack']
+
+  simple_poll.seed:
+    class: Drupal\simple_poll\SeedDemoContentService
