@@ -1,38 +1,48 @@
 # Simple Poll
 
-Headless poll platform with:
+Simple Poll is a production-style headless polling platform designed as both a practical codebase and a portfolio-grade full-stack reference.
 
-- Drupal 11 server for content, admin management, and API logic.
-- Next.js client for the public voting experience.
+It combines:
+- Drupal 11 for content entities, admin workflows, and REST resources.
+- Next.js for a modern public voting experience.
+- Make + Lando automation for reliable local developer operations.
 
-## Daily use
+## What This Project Demonstrates
 
-1. Copy environment defaults:
+- Custom Drupal entity modeling for polls, options, and votes.
+- Poll-centric admin UX for managing options and vote history in context.
+- Access control patterns for anonymous/public API boundaries.
+- Headless architecture with clear separation between backend domain logic and frontend presentation.
+- Repeatable local workflows for install, seeding, and maintenance.
+
+## Quick Start
+
+1. Copy local environment defaults.
 
 ```bash
 cp .env.example .env
 ```
 
-2. Start backend stack:
+2. Start backend services.
 
 ```bash
 make server-up
 ```
 
-3. Install and seed backend:
+3. Install Drupal and seed sample poll data.
 
 ```bash
 make server-install-seed
 ```
 
-4. Start frontend:
+4. Install and run the Next.js client.
 
 ```bash
 make client-install
 make client-dev
 ```
 
-## Common commands
+## Useful Commands
 
 ```bash
 make help
@@ -46,7 +56,7 @@ make server-test-simple-poll
 make client-build
 ```
 
-## Docs
+## Documentation
 
 - [docs/installation-macos.md](docs/installation-macos.md)
 - [docs/installation-linux.md](docs/installation-linux.md)
@@ -55,14 +65,13 @@ make client-build
 - [docs/seeding.md](docs/seeding.md)
 - [docs/testing.md](docs/testing.md)
 
-## Project layout
+## Repository Layout
 
 ```text
 .
-├── client/
-├── config/
-├── docs/
-├── infra/
-├── server/
-└── Makefile
+├── client/      # Next.js application
+├── docs/        # Architecture, setup, and testing documentation
+├── infra/       # Container/runtime configuration
+├── server/      # Drupal backend and custom Simple Poll module
+└── Makefile     # Unified local task runner
 ```
