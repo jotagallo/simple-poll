@@ -1,7 +1,10 @@
 # Simple Poll
 
-<img src="docs/assets/screenshot1.jpeg" alt="SimplePoll screenshot" width="300" />
-<img src="docs/assets/screenshot2.jpeg" alt="SimplePoll screenshot" width="300" />
+<p align="center">
+  <img src="docs/assets/screenshot1.jpeg" alt="Poll — voting view" width="48%" />
+  &nbsp;
+  <img src="docs/assets/screenshot2.jpeg" alt="Poll — results view" width="48%" />
+</p>
 Simple Poll is a production-style headless polling platform designed as both a practical codebase and a portfolio-grade full-stack reference.
 
 It combines:
