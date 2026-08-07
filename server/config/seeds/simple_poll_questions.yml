@@ -1,0 +1,180 @@
+polls:
+  - question: "What is your favorite way to start the day?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Coffee and quiet time"
+      - title: "Quick walk outside"
+      - title: "Music and breakfast"
+      - title: "Jump straight into tasks"
+
+  - question: "Which learning format helps you most?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Short videos"
+      - title: "Hands-on exercises"
+      - title: "Reading articles"
+      - title: "Live workshops"
+
+  - question: "How do you prefer team updates?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Daily stand-up"
+      - title: "Async written updates"
+      - title: "Weekly sync meeting"
+      - title: "Dashboard only"
+
+  - question: "What kind of break recharges you fastest?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Stretching"
+      - title: "Chat with a colleague"
+      - title: "Fresh air"
+      - title: "Power nap"
+
+  - question: "Which code review style do you like most?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Inline comments"
+      - title: "Quick call"
+      - title: "Pair review session"
+      - title: "Batch review once a day"
+
+  - question: "What motivates you most in a project?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Clear impact"
+      - title: "Technical challenge"
+      - title: "Team collaboration"
+      - title: "Learning something new"
+
+  - question: "Which planning cadence works best for your team?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Weekly"
+      - title: "Bi-weekly"
+      - title: "Monthly"
+      - title: "Milestone-based"
+
+  - question: "What kind of documentation do you consult first?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Quickstart guides"
+      - title: "API reference"
+      - title: "Architecture diagrams"
+      - title: "Examples and recipes"
+
+  - question: "How do you handle difficult bugs?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Reproduce and isolate"
+      - title: "Add logging first"
+      - title: "Pair debug"
+      - title: "Take a short break then retry"
+
+  - question: "Which UI theme style do you enjoy most?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Minimal and clean"
+      - title: "Colorful and playful"
+      - title: "Bold and editorial"
+      - title: "Classic and neutral"
+
+  - question: "What is your preferred meeting length?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "15 minutes"
+      - title: "30 minutes"
+      - title: "45 minutes"
+      - title: "60 minutes"
+
+  - question: "Which deployment strategy do you trust most?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Blue/green"
+      - title: "Canary"
+      - title: "Rolling updates"
+      - title: "Manual cutover"
+
+  - question: "How do you prefer to celebrate project milestones?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Team lunch"
+      - title: "Demo day"
+      - title: "Recognition shout-out"
+      - title: "Half-day innovation time"
+
+  - question: "What kind of feedback helps you improve fastest?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Specific examples"
+      - title: "Regular short check-ins"
+      - title: "Written notes"
+      - title: "Live discussion"
+
+  - question: "Which collaboration mode feels most productive?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Heads-down solo time"
+      - title: "Pair programming"
+      - title: "Small group sessions"
+      - title: "Async collaboration"
+
+  - question: "When testing features, what do you prioritize first?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Critical user path"
+      - title: "Edge cases"
+      - title: "Performance"
+      - title: "Accessibility"
+
+  - question: "Which dashboard metric do you check most often?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Error rate"
+      - title: "Latency"
+      - title: "User activity"
+      - title: "Deployment success"
+
+  - question: "How do you usually capture new ideas?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Notes app"
+      - title: "Team backlog"
+      - title: "Voice memo"
+      - title: "Whiteboard"
+
+  - question: "Which team ritual should never be skipped?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Retrospective"
+      - title: "Planning"
+      - title: "Demo"
+      - title: "1:1 check-ins"
+
+  - question: "What makes a release feel successful to you?"
+    langcode: en
+    show_results: true
+    options:
+      - title: "Zero rollback"
+      - title: "Happy user feedback"
+      - title: "Improved key metric"
+      - title: "Smooth team handoff"
