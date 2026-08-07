@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Simple Poll',
-  description: 'A modern headless poll experience powered by Drupal 11 and Next.js',
+  title: 'SimplePoll — Real-time voting',
+  description: 'A modern, real-time polling experience powered by Drupal 11 and Next.js',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -13,3 +13,4 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+
