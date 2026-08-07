@@ -61,6 +61,23 @@ server-composer-install: ## Install PHP dependencies inside the Lando container
 server-install: ## Fresh site install + enable simple_poll and its dependencies
 	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush site:install standard --account-pass=admin -y
 	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush pm:enable simple_poll admin_toolbar -y
+	$(MAKE) server-api-setup
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush cache:rebuild
+
+.PHONY: server-api-setup
+server-api-setup: ## Enable REST resources and grant anonymous API permissions (run after install or module reinstall)
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush php:eval "\
+	  use Drupal\Core\Serialization\Yaml;\
+	  \$$dir = '/app/web/modules/custom/simple_poll/config/install';\
+	  \$$storage = \Drupal::service('config.storage');\
+	  foreach (glob(\"\$$dir/rest.resource.simple_poll.*.yml\") as \$$f) {\
+	    \$$name = basename(\$$f, '.yml');\
+	    \$$storage->write(\$$name, Yaml::decode(file_get_contents(\$$f)));\
+	  }\
+	  echo \"REST resources imported.\\n\";\
+	"
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush role:perm:add anonymous \
+	  'restful get simple_poll.list,restful get simple_poll.read,restful get simple_poll.results,restful get simple_poll.languages,restful post simple_poll.vote'
 	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush cache:rebuild
 
 .PHONY: server-seed
@@ -77,16 +94,33 @@ server-reinstall-simple-poll: ## Reinstall simple_poll module (dev-only, clears 
 	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush php:eval '$$polls = \Drupal::entityTypeManager()->getStorage("simple_poll_poll")->loadMultiple(); if (!empty($$polls)) { \Drupal::entityTypeManager()->getStorage("simple_poll_poll")->delete($$polls); }'
 	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush pm:uninstall simple_poll -y || true
 	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush pm:enable simple_poll -y
+	$(MAKE) server-api-setup
 	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush cache:rebuild
 
-.PHONY: server-import-db
-server-import-db: ## Import the committed database dump (server/dump/database.sql.gz)
+.PHONY: server-db-import
+server-db-import: ## Import the committed database dump (server/dump/database.sql.gz)
 	cd $(SERVER_DIR) && $(LANDO_ENV) lando db-import dump/database.sql.gz
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando drush cache:rebuild
+
+.PHONY: server-db-export
+server-db-export: ## Export the current database to server/dump/database.sql.gz
+	mkdir -p $(SERVER_DIR)/dump
+	@# lando db-export appends .gz if the target already ends in .gz, producing
+	@# database.sql.gz.gz. We export to a bare name and rename to avoid this.
+	cd $(SERVER_DIR) && $(LANDO_ENV) lando db-export dump/database.sql
+	@if [ -f $(SERVER_DIR)/dump/database.sql.gz ]; then \
+	  mv $(SERVER_DIR)/dump/database.sql.gz $(DB_DUMP); \
+	elif [ -f $(SERVER_DIR)/dump/database.sql ]; then \
+	  gzip -f $(SERVER_DIR)/dump/database.sql; \
+	fi
+	@echo "Dump saved to $(DB_DUMP)"
+
+# Legacy aliases kept for compatibility
+.PHONY: server-import-db
+server-import-db: server-db-import ## Alias for server-db-import
 
 .PHONY: server-export-db
-server-export-db: ## Export the current database to server/dump/database.sql.gz
-	mkdir -p $(SERVER_DIR)/dump
-	cd $(SERVER_DIR) && $(LANDO_ENV) lando db-export dump/database.sql.gz
+server-export-db: server-db-export ## Alias for server-db-export
 
 .PHONY: server-cex
 server-cex: ## Export active config to server/config/sync
@@ -125,6 +159,15 @@ server-test-simple-poll: ## Run Drupal functional tests for the simple_poll modu
 .PHONY: client-install
 client-install: ## Install frontend dependencies
 	cd $(CLIENT_DIR) && npm install
+
+.PHONY: client-setup-env
+client-setup-env: ## Copy .env.example to client/.env.local (skips if already exists)
+	@if [ ! -f $(CLIENT_DIR)/.env.local ]; then \
+	  cp $(CLIENT_DIR)/.env.example $(CLIENT_DIR)/.env.local; \
+	  echo "Created client/.env.local from .env.example. Edit NEXT_PUBLIC_API_URL if needed."; \
+	else \
+	  echo "client/.env.local already exists, skipping."; \
+	fi
 
 .PHONY: client-dev
 client-dev: ## Run the Next.js dev server

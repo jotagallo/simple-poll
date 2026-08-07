@@ -1,60 +1,72 @@
 # Simple Poll
 
+<img src="docs/assets/screenshot1.jpeg" alt="SimplePoll screenshot" width="300" />
+<img src="docs/assets/screenshot2.jpeg" alt="SimplePoll screenshot" width="300" />
 Simple Poll is a production-style headless polling platform designed as both a practical codebase and a portfolio-grade full-stack reference.
 
 It combines:
-- Drupal 11 for content entities, admin workflows, and REST resources.
-- Next.js for a modern public voting experience.
-- Make + Lando automation for reliable local developer operations.
+- **Drupal 11** for content entities, admin workflows, and REST resources.
+- **Next.js 15** for a modern, real-time public voting experience.
+- **Make + Lando** automation for reliable local developer operations.
 
 ## What This Project Demonstrates
 
 - Custom Drupal entity modeling for polls, options, and votes.
 - Poll-centric admin UX for managing options and vote history in context.
-- Access control patterns for anonymous/public API boundaries.
+- Public REST API with CORS and anonymous vote deduplication via `X-Voter-Token`.
 - Headless architecture with clear separation between backend domain logic and frontend presentation.
 - Repeatable local workflows for install, seeding, and maintenance.
 
 ## Quick Start
 
-1. Copy local environment defaults.
-
 ```bash
+# 1. Copy environment defaults
 cp .env.example .env
-```
+cp client/.env.example client/.env.local
 
-2. Start backend services.
-
-```bash
+# 2. Start backend
 make server-up
-```
 
-3. Install Drupal and seed sample poll data.
-
-```bash
+# 3. Install Drupal, enable REST API, and seed sample data
 make server-install-seed
-```
 
-4. Install and run the Next.js client.
-
-```bash
+# 4. Install and run the frontend
 make client-install
 make client-dev
 ```
 
+Open **http://localhost:3000** to vote and see live results.  
+Drupal admin is at **https://simple-poll.lndo.site** (user: `admin` / pass: `admin`).
+
+> **First time after a fresh install?** `server-install-seed` already runs `server-api-setup` for you. If you reinstall the module later, run `make server-api-setup` to re-enable the REST resources and permissions.
+
 ## Useful Commands
 
 ```bash
-make help
-make server-down
-make server-logs
-make server-cr
-make server-anydrush CMD="status"
-make server-reinstall-simple-poll
-make server-seed
-make server-test-simple-poll
-make client-build
+make help                        # Full command reference
+make server-api-setup            # (Re-)enable REST endpoints + permissions
+make server-db-export            # Export DB → server/dump/database.sql.gz
+make server-db-import            # Restore DB from server/dump/database.sql.gz
+make server-seed                 # Re-seed demo poll content
+make server-reinstall-simple-poll # Wipe + reinstall module (dev only)
+make server-cr                   # Rebuild Drupal caches
+make server-test-simple-poll     # Run Drupal functional tests
+make client-build                # Production build
 ```
+
+## API Reference
+
+The Drupal REST API is fully documented with a ready-to-import Postman collection at [`postman/`](postman/README.md).
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/api/simple-poll/polls` | List active polls |
+| `GET` | `/api/simple-poll/polls/:id` | Get poll with options |
+| `POST` | `/api/simple-poll/polls/:id/vote?_format=json` | Cast a vote |
+| `GET` | `/api/simple-poll/polls/:id/results` | Live vote results |
+| `GET` | `/api/simple-poll/languages` | Available site languages |
+
+Vote deduplication uses the `X-Voter-Token` request header. A second vote with the same token returns `409 Conflict`.
 
 ## Documentation
 
@@ -69,9 +81,11 @@ make client-build
 
 ```text
 .
-├── client/      # Next.js application
+├── client/      # Next.js 15 frontend
 ├── docs/        # Architecture, setup, and testing documentation
 ├── infra/       # Container/runtime configuration
-├── server/      # Drupal backend and custom Simple Poll module
+├── postman/     # Postman collection and environment files
+├── server/      # Drupal 11 backend + simple_poll custom module
 └── Makefile     # Unified local task runner
 ```
+

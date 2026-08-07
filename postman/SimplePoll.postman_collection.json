@@ -108,9 +108,10 @@
               "options": { "raw": { "language": "json" } }
             },
             "url": {
-              "raw": "{{base_url}}/polls/{{poll_id}}/vote",
+              "raw": "{{base_url}}/polls/{{poll_id}}/vote?_format=json",
               "host": ["{{base_url}}"],
-              "path": ["polls", "{{poll_id}}", "vote"]
+              "path": ["polls", "{{poll_id}}", "vote"],
+              "query": [{ "key": "_format", "value": "json" }]
             },
             "description": "Casts a vote for the given option.\n\n**Headers**\n- `X-Voter-Token` *(required)* — opaque string that identifies the voter. The server returns `409` if this token already voted on this poll.\n\n**Body**\n```json\n{ \"option_id\": 1 }\n```\n\n**Responses**\n- `200` – vote recorded\n- `409` – already voted with this token\n- `400` – missing or invalid `option_id`, or option does not belong to the poll\n- `404` – poll not found"
           },
