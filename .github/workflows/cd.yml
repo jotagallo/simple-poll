@@ -1,10 +1,12 @@
-name: Deploy to AWS
+name: CD (manual AWS deploy)
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Optional image tag override (default is commit SHA)
+        required: false
+        type: string
 
 permissions:
   id-token: write
@@ -17,11 +19,13 @@ env:
   ECS_SERVER_SERVICE: ${{ secrets.ECS_SERVER_SERVICE }}
   ECR_CLIENT_REPOSITORY: ${{ secrets.ECR_CLIENT_REPOSITORY }}
   ECR_SERVER_REPOSITORY: ${{ secrets.ECR_SERVER_REPOSITORY }}
-  IMAGE_TAG: ${{ github.sha }}
 
 jobs:
   deploy:
+    name: Deploy to AWS
     runs-on: ubuntu-latest
+    env:
+      IMAGE_TAG: ${{ inputs.image_tag || github.sha }}
 
     steps:
       - name: Checkout repository
@@ -56,17 +60,7 @@ jobs:
           docker build -t "$REGISTRY/$ECR_SERVER_REPOSITORY:$IMAGE_TAG" -f server/Dockerfile server
           docker push "$REGISTRY/$ECR_SERVER_REPOSITORY:$IMAGE_TAG"
 
-      - name: Register updated task definitions
-        run: |
-          python - <<'PY'
-          import json, os, pathlib
-          registry = os.environ['REGISTRY'] if 'REGISTRY' in os.environ else os.environ['AWS_ACCOUNT_ID']
-          PY
-
-      - name: Deploy client service
+      - name: Trigger ECS deployment
         run: |
           aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_CLIENT_SERVICE" --force-new-deployment >/dev/null
-
-      - name: Deploy server service
-        run: |
           aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVER_SERVICE" --force-new-deployment >/dev/null
