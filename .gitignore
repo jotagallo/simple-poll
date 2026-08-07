@@ -15,6 +15,7 @@ server/web/modules/contrib/
 server/web/themes/contrib/
 server/web/profiles/contrib/
 server/web/sites/*/files/
+server/web/sites/simpletest/
 server/web/sites/*/settings.local.php
 server/.env
 server/*.sql

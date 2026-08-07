@@ -19,6 +19,7 @@
 /web/sites/*/files/
 /web/sites/*/private/
 /web/sites/*/settings.local.php
+/web/sites/simpletest/
 
 # Local secrets / overrides
 .env
