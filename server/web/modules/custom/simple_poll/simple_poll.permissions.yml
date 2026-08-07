@@ -1,0 +1,4 @@
+administer simple poll:
+  title: 'Administer Simple Poll'
+  description: 'Manage polls, options, votes, and related Simple Poll configuration.'
+  restrict access: true

@@ -39,7 +39,7 @@ class PollVotingService {
     ]);
 
     if (!empty($existing)) {
-      throw new \RuntimeException($this->t('You have already voted in this poll.'));
+      throw new \RuntimeException('You have already voted in this poll.');
     }
 
     $vote = $storage->create([

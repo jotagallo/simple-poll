@@ -1,0 +1,43 @@
+simple_poll.admin_dashboard:
+  path: '/admin/content/simple-poll'
+  defaults:
+    _controller: '\Drupal\simple_poll\Controller\AdminDashboardController::build'
+    _title: 'Simple Poll'
+  requirements:
+    _permission: 'administer simple poll'
+
+simple_poll.poll_options:
+  path: '/admin/content/simple-poll/polls/{simple_poll_poll}/options'
+  defaults:
+    _controller: '\Drupal\simple_poll\Controller\PollAdminController::optionsPage'
+    _title_callback: '\Drupal\simple_poll\Controller\PollAdminController::optionsTitle'
+  requirements:
+    _permission: 'administer simple poll'
+  options:
+    parameters:
+      simple_poll_poll:
+        type: entity:simple_poll_poll
+
+simple_poll.poll_option_add:
+  path: '/admin/content/simple-poll/polls/{simple_poll_poll}/options/add'
+  defaults:
+    _entity_form: 'simple_poll_option.add'
+    _title_callback: '\Drupal\simple_poll\Controller\PollAdminController::addOptionTitle'
+  requirements:
+    _permission: 'administer simple poll'
+  options:
+    parameters:
+      simple_poll_poll:
+        type: entity:simple_poll_poll
+
+simple_poll.poll_votes:
+  path: '/admin/content/simple-poll/polls/{simple_poll_poll}/votes'
+  defaults:
+    _controller: '\Drupal\simple_poll\Controller\PollAdminController::votesPage'
+    _title_callback: '\Drupal\simple_poll\Controller\PollAdminController::votesTitle'
+  requirements:
+    _permission: 'administer simple poll'
+  options:
+    parameters:
+      simple_poll_poll:
+        type: entity:simple_poll_poll

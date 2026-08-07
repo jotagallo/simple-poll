@@ -17,6 +17,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
   label: new TranslatableMarkup('Simple poll vote'),
   uri_paths: [
     'canonical' => '/api/simple-poll/polls/{id}/vote',
+    'create' => '/api/simple-poll/polls/{id}/vote',
   ],
 )]
 class PollVoteResource extends ResourceBase {

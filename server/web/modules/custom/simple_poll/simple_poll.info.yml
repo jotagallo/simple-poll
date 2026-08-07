@@ -4,6 +4,7 @@ description: Headless poll entities and REST resources for a Next.js client.
 core_version_requirement: ^11
 package: Custom
 dependencies:
+  - drupal:file
   - drupal:rest
   - drupal:serialization
   - drupal:language

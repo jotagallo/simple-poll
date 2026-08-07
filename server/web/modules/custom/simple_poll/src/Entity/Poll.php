@@ -10,13 +10,30 @@ use Drupal\Core\Entity\EntityChangedTrait;
 use Drupal\Core\Entity\EntityPublishedTrait;
 use Drupal\Core\Field\BaseFieldDefinition;
 use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Entity\Routing\AdminHtmlRouteProvider;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\simple_poll\Form\PollDeleteForm;
+use Drupal\simple_poll\Form\PollForm;
 use Drupal\user\EntityOwnerTrait;
+use Drupal\views\EntityViewsData;
 
 #[ContentEntityType(
   id: 'simple_poll_poll',
   label: new TranslatableMarkup('Poll'),
   label_collection: new TranslatableMarkup('Polls'),
+  handlers: [
+    'list_builder' => PollListBuilder::class,
+    'views_data' => EntityViewsData::class,
+    'form' => [
+      'add' => PollForm::class,
+      'edit' => PollForm::class,
+      'delete' => PollDeleteForm::class,
+    ],
+    'route_provider' => [
+      'html' => AdminHtmlRouteProvider::class,
+    ],
+  ],
+  admin_permission: 'administer simple poll',
   entity_keys: [
     'id' => 'id',
     'uuid' => 'uuid',
@@ -24,6 +41,13 @@ use Drupal\user\EntityOwnerTrait;
     'langcode' => 'langcode',
     'published' => 'status',
     'uid' => 'uid',
+  ],
+  links: [
+    'canonical' => '/admin/content/simple-poll/polls/{simple_poll_poll}',
+    'add-form' => '/admin/content/simple-poll/polls/add',
+    'edit-form' => '/admin/content/simple-poll/polls/{simple_poll_poll}/edit',
+    'delete-form' => '/admin/content/simple-poll/polls/{simple_poll_poll}/delete',
+    'collection' => '/admin/content/simple-poll/polls',
   ],
   base_table: 'simple_poll_poll',
   data_table: 'simple_poll_poll_field_data',
@@ -39,34 +63,58 @@ class Poll extends ContentEntityBase implements PollInterface {
     $fields = parent::baseFieldDefinitions($entity_type);
 
     $fields['question'] = BaseFieldDefinition::create('string')
-      ->setLabel(t('Question'))
+      ->setLabel(new TranslatableMarkup('Question'))
       ->setRequired(TRUE)
-      ->setSetting('max_length', 255);
+      ->setSetting('max_length', 255)
+      ->setDisplayOptions('form', [
+        'type' => 'string_textfield',
+        'weight' => 0,
+        'settings' => [
+          'size' => 60,
+          'placeholder' => '',
+        ],
+      ])
+      ->setDisplayConfigurable('form', TRUE);
 
     $fields['status'] = BaseFieldDefinition::create('boolean')
-      ->setLabel(t('Published'))
-      ->setDefaultValue(TRUE);
+      ->setLabel(new TranslatableMarkup('Published'))
+      ->setDefaultValue(TRUE)
+      ->setDisplayOptions('form', [
+        'type' => 'boolean_checkbox',
+        'weight' => 2,
+      ])
+      ->setDisplayConfigurable('form', TRUE);
 
     $fields['show_results'] = BaseFieldDefinition::create('boolean')
-      ->setLabel(t('Show results after voting'))
-      ->setDefaultValue(TRUE);
+      ->setLabel(new TranslatableMarkup('Show results after voting'))
+      ->setDefaultValue(TRUE)
+      ->setDisplayOptions('form', [
+        'type' => 'boolean_checkbox',
+        'weight' => 1,
+      ])
+      ->setDisplayConfigurable('form', TRUE);
 
     $fields['uid'] = BaseFieldDefinition::create('entity_reference')
-      ->setLabel(t('Author'))
+      ->setLabel(new TranslatableMarkup('Author'))
       ->setSetting('target_type', 'user')
       ->setDefaultValue(0);
 
     $fields['created'] = BaseFieldDefinition::create('created')
-      ->setLabel(t('Created'));
+      ->setLabel(new TranslatableMarkup('Created'));
 
     $fields['changed'] = BaseFieldDefinition::create('changed')
-      ->setLabel(t('Changed'));
+      ->setLabel(new TranslatableMarkup('Changed'));
 
     return $fields;
   }
 
   public function getQuestion(): string {
-    return (string) $this->get('question')->value;
+    $question = trim((string) $this->get('question')->value);
+    if ($question !== '') {
+      return $question;
+    }
+
+    return trim((string) $this->getUntranslated()->get('question')->value);
   }
 
   public function showResults(): bool {
@@ -76,7 +124,7 @@ class Poll extends ContentEntityBase implements PollInterface {
   public function getOptions(): array {
     $storage = \Drupal::entityTypeManager()->getStorage('simple_poll_option');
     $entities = $storage->loadByProperties(['poll' => $this->id()]);
-    usort($entities, function (mixed $left, mixed $right): int {
+    usort($entities, function (PollOptionInterface $left, PollOptionInterface $right): int {
       return (int) ($left->get('weight')->value ?? 0) <=> (int) ($right->get('weight')->value ?? 0);
     });
 

@@ -1,0 +1,23 @@
+simple_poll.admin_dashboard:
+  title: 'Simple Poll'
+  description: 'Manage polls, options, and votes.'
+  route_name: simple_poll.admin_dashboard
+  menu_name: admin
+  parent: system.admin
+  expanded: true
+  weight: 90
+  options:
+    attributes:
+      title: 'Simple Poll'
+
+simple_poll.admin_polls:
+  title: 'Polls'
+  route_name: entity.simple_poll_poll.collection
+  parent: simple_poll.admin_dashboard
+  weight: 10
+
+simple_poll.admin_votes:
+  title: 'All votes'
+  route_name: entity.simple_poll_vote.collection
+  parent: simple_poll.admin_dashboard
+  weight: 20

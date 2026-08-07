@@ -1,0 +1,37 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - simple_poll
+id: simple_poll_poll.simple_poll_poll.edit
+targetEntityType: simple_poll_poll
+bundle: simple_poll_poll
+mode: edit
+content:
+  question:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: { }
+  show_results:
+    type: boolean_checkbox
+    weight: 1
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: { }
+  status:
+    type: boolean_checkbox
+    weight: 2
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: { }
+hidden:
+  uid: true
+  langcode: true
+  created: true
+  changed: true

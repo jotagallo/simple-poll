@@ -5,3 +5,16 @@ services:
 
   simple_poll.seed:
     class: Drupal\simple_poll\SeedDemoContentService
+    arguments: ['@entity_type.manager']
+
+  simple_poll.anonymous_page_access_subscriber:
+    class: Drupal\simple_poll\EventSubscriber\AnonymousPageAccessSubscriber
+    arguments: ['@current_user']
+    tags:
+      - { name: event_subscriber }
+
+  simple_poll.vote_route_subscriber:
+    class: Drupal\simple_poll\Routing\VoteRouteSubscriber
+    tags:
+      - { name: event_subscriber }
+      - { name: routing.route_subscriber }

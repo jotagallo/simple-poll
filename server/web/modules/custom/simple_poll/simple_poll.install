@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+use Drupal\user\Entity\Role;
+
+/**
+ * Grants permissions to roles if those permissions exist.
+ */
+function simple_poll_grant_permissions(): void {
+  $defined_permissions = \Drupal::service('user.permissions')->getPermissions();
+
+  $role_map = [
+    'administrator' => ['administer simple poll'],
+    'content_editor' => ['administer simple poll'],
+    'authenticated' => [
+      'restful get simple_poll.languages',
+      'restful get simple_poll.list',
+      'restful get simple_poll.read',
+      'restful get simple_poll.results',
+      'restful post simple_poll.vote',
+    ],
+    'anonymous' => [
+      'restful get simple_poll.languages',
+      'restful get simple_poll.list',
+      'restful get simple_poll.read',
+      'restful get simple_poll.results',
+      'restful post simple_poll.vote',
+    ],
+  ];
+
+  foreach ($role_map as $role_id => $permissions) {
+    $role = Role::load($role_id);
+    if (!$role instanceof Role) {
+      continue;
+    }
+
+    $changed = FALSE;
+    foreach ($permissions as $permission) {
+      if (!isset($defined_permissions[$permission])) {
+        continue;
+      }
+
+      if (!$role->hasPermission($permission)) {
+        $role->grantPermission($permission);
+        $changed = TRUE;
+      }
+    }
+
+    if ($changed) {
+      $role->save();
+    }
+  }
+}
+
+/**
+ * Implements hook_install().
+ */
+function simple_poll_install(): void {
+  \Drupal::configFactory()->getEditable('system.site')
+    ->set('page.front', '/user')
+    ->save();
+
+  simple_poll_grant_permissions();
+
+  $anonymous = Role::load('anonymous');
+  if ($anonymous instanceof Role && $anonymous->hasPermission('access content')) {
+    $anonymous->revokePermission('access content');
+    $anonymous->save();
+  }
+}
