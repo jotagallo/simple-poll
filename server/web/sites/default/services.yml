@@ -1,0 +1,25 @@
+# Drupal services override — loaded via container_yamls in settings.php.
+# Enables CORS for the Simple Poll REST API so the Next.js frontend
+# (or any HTTP client) can call it without browser cross-origin restrictions.
+#
+# X-Voter-Token is the custom header used for anonymous vote deduplication.
+
+parameters:
+  cors.config:
+    enabled: true
+    allowedHeaders:
+      - 'Accept'
+      - 'Content-Type'
+      - 'X-CSRF-Token'
+      - 'X-Voter-Token'
+      - 'Authorization'
+    allowedMethods:
+      - 'GET'
+      - 'POST'
+      - 'OPTIONS'
+    allowedOrigins:
+      - '*'
+    allowedOriginsPatterns: []
+    exposedHeaders: false
+    maxAge: 3600
+    supportsCredentials: false
