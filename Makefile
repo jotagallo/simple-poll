@@ -187,5 +187,8 @@ client-start: ## Start the built Next.js app
 up: server-up client-install ## Boot the server and install client deps
 	@echo "Server is up. Run 'make client-dev' in another terminal."
 
+.PHONY: down
+down: server-down ## Stop containers/services started by make up
+
 .PHONY: destroy
 destroy: server-destroy ## Destroy the server Lando environment
