@@ -27,15 +27,17 @@ It combines:
 cp .env.example .env
 cp client/.env.example client/.env.local
 
-# 2. Start backend
-make server-up
+# 2. Start local services and install frontend dependencies
+make up
 
 # 3. Install Drupal, enable REST API, and seed sample data
 make server-install-seed
 
-# 4. Install and run the frontend
-make client-install
+# 4. Run the frontend
 make client-dev
+
+# 5. Stop local services when finished
+make down
 ```
 
 Open **http://localhost:3000** to vote and see live results.  
@@ -47,6 +49,10 @@ Drupal admin is at **https://simple-poll.lndo.site** (user: `admin` / pass: `adm
 
 ```bash
 make help                        # Full command reference
+make up                          # Start backend stack + install frontend deps
+make down                        # Stop local containers/services
+make server-up                   # Start only the backend stack
+make server-down                 # Stop only the backend stack
 make server-api-setup            # (Re-)enable REST endpoints + permissions
 make server-db-export            # Export DB → server/dump/database.sql.gz
 make server-db-import            # Restore DB from server/dump/database.sql.gz
